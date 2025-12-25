@@ -1,0 +1,32 @@
+version: "3.8"
+services:
+  fastapi_app:
+    build: .
+    ports:
+      - "8000:8000"  # Maps container port 8000 to host port 8000
+    networks:
+      - monitoring
+    depends_on:
+      - prometheus  # Ensure Prometheus starts after FastAPI
+
+  prometheus:
+    image: prom/prometheus:v2.48.0
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+    networks:
+      - monitoring
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    networks:
+      - monitoring
+    depends_on:
+      - prometheus
+
+networks:
+  monitoring:
+    driver: bridge
